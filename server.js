@@ -46,6 +46,18 @@ function sendHtml(res, html) {
   res.end(html);
 }
 
+
+const DOWNLOAD = PAGE('Radar Wi-Fi — baixar grátis',
+  '<h1>Radar Wi-Fi</h1>' +
+  '<p>Veja todas as redes Wi-Fi ao redor num radar estilo sonar de submarino, com bússola de verdade: norte, sul, leste e oeste.</p>' +
+  '<ul><li>Redes ao redor com nome e força do sinal</li>' +
+  '<li>Comunidade: compartilhe e encontre Wi-Fi gratuito perto de você</li>' +
+  '<li>Ache o melhor ponto da casa pro roteador ou repetidor</li></ul>' +
+  '<p><a href="https://github.com/falecommarcusbrito-beep/radar-wifi-comunidade/raw/main/radar-wifi.apk" ' +
+  'style="display:inline-block;background:#1db954;color:#fff;padding:14px 28px;border-radius:8px;text-decoration:none;font-size:18px">Baixar o app grátis (Android)</a></p>' +
+  '<p>Como instalar: baixe o arquivo, toque nele, permita instalar desta fonte se o Android pedir, e aceite as permissões de localização e dispositivos próximos (o Android exige pra varrer Wi-Fi).</p>' +
+  '<p><a href="/privacidade">Política de privacidade</a> · <a href="/termos">Regras da comunidade</a></p>');
+
 const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') return send(res, 200, {});
   const url = new URL(req.url, 'http://x');
@@ -101,9 +113,9 @@ const server = http.createServer((req, res) => {
       save();
       return send(res, 200, { ok: true, reports: post.reports, hidden: post.hidden });
     }
+    if (url.pathname === '/' || url.pathname === '/baixar') return sendHtml(res, DOWNLOAD);
     if (url.pathname === '/privacidade') return sendHtml(res, PRIVACY);
     if (url.pathname === '/termos') return sendHtml(res, TERMS);
-    if (url.pathname === '/') return send(res, 200, { app: 'Radar Wi-Fi Comunidade', posts: db.posts.filter(p=>!p.hidden).length });
     send(res, 404, { error: 'Rota não encontrada.' });
   });
 });
