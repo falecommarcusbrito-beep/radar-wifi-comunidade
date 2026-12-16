@@ -113,6 +113,10 @@ const server = http.createServer((req, res) => {
       save();
       return send(res, 200, { ok: true, reports: post.reports, hidden: post.hidden });
     }
+    if (req.method === 'GET' && url.pathname === '/app-ads.txt') {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('google.com, pub-4242601720392703, DIRECT, f08c47fec0942fa0\n');
+    }
     if (url.pathname === '/' || url.pathname === '/baixar') return sendHtml(res, DOWNLOAD);
     if (url.pathname === '/privacidade') return sendHtml(res, PRIVACY);
     if (url.pathname === '/termos') return sendHtml(res, TERMS);
