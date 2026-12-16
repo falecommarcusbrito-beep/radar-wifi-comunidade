@@ -22,6 +22,30 @@ function send(res, code, obj) {
   res.end(body);
 }
 
+const PAGE = (title, body) => '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title +
+  ' — Radar Wi-Fi</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;' +
+  'padding:0 20px;line-height:1.6;color:#14201a}h1{font-size:26px}h2{font-size:18px;margin-top:28px}</style></head><body>' +
+  body + '</body></html>';
+
+const PRIVACY = PAGE('Política de privacidade',
+  '<h1>Política de privacidade — Radar Wi-Fi</h1><p>Última atualização: 16 de dezembro de 2026.</p>' +
+  '<h2>O radar</h2><p>A varredura de redes Wi-Fi acontece só no seu aparelho. O nome, a força do sinal e a banda das redes ao redor não são enviados para nenhum servidor. A permissão de localização é exigida pelo Android para permitir a varredura de redes Wi-Fi; o app não usa, não guarda e não envia a sua localização GPS.</p>' +
+  '<h2>O mural da comunidade</h2><p>Se você publicar no mural, o que você digitar fica visível para outros usuários do app: nome ou apelido, cidade, lugar, nome da rede, dica e comentários. Não publique dados pessoais nem senha de rede privada de outra pessoa. Posts denunciados 3 vezes saem do mural. Para pedir a remoção de um post seu, escreva para acessomarcusbrito@gmail.com informando cidade, lugar e nome da rede.</p>' +
+  '<h2>Compra do Pro</h2><p>A compra da versão Pro é processada pelo Google Play. O app não recebe nem guarda dados do seu cartão.</p>' +
+  '<h2>Contato</h2><p>Dúvidas sobre esta política: acessomarcusbrito@gmail.com.</p>');
+
+const TERMS = PAGE('Regras do mural',
+  '<h1>Regras do mural — Radar Wi-Fi</h1>' +
+  '<p>Compartilhe só Wi-Fi gratuito e público: praça, shopping, biblioteca ou comércio que oferece a rede aos clientes.</p>' +
+  '<p>É proibido publicar senha de rede privada de outra pessoa, dados pessoais de terceiros, conteúdo ofensivo, ilegal ou propaganda enganosa. Posts denunciados 3 vezes saem do mural automaticamente e podem ser removidos pela moderação.</p>' +
+  '<p>Contato: acessomarcusbrito@gmail.com.</p>');
+
+function sendHtml(res, html) {
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end(html);
+}
+
 const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') return send(res, 200, {});
   const url = new URL(req.url, 'http://x');
@@ -77,6 +101,8 @@ const server = http.createServer((req, res) => {
       save();
       return send(res, 200, { ok: true, reports: post.reports, hidden: post.hidden });
     }
+    if (url.pathname === '/privacidade') return sendHtml(res, PRIVACY);
+    if (url.pathname === '/termos') return sendHtml(res, TERMS);
     if (url.pathname === '/') return send(res, 200, { app: 'Radar Wi-Fi Comunidade', posts: db.posts.filter(p=>!p.hidden).length });
     send(res, 404, { error: 'Rota não encontrada.' });
   });
